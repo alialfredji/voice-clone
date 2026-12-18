@@ -1,0 +1,27 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<!-- Keep the app running on a Mac. Replace /path/to/voice-clone, then:
+     cp deploy/launchd.example.plist ~/Library/LaunchAgents/local.voice-clone.plist
+     launchctl bootstrap gui/$(id -u) ~/Library/LaunchAgents/local.voice-clone.plist -->
+<plist version="1.0">
+<dict>
+    <key>Label</key><string>local.voice-clone</string>
+    <key>ProgramArguments</key>
+    <array>
+        <string>/path/to/voice-clone/.venv/bin/python</string>
+        <string>/path/to/voice-clone/server.py</string>
+    </array>
+    <key>WorkingDirectory</key><string>/path/to/voice-clone</string>
+    <key>EnvironmentVariables</key>
+    <dict>
+        <key>PATH</key><string>/path/to/voice-clone/.venv/bin:/opt/homebrew/bin:/usr/local/bin:/usr/bin:/bin</string>
+        <key>OMP_NUM_THREADS</key><string>4</string>
+        <!-- <key>SKIP_BEFORE</key><string>16:30</string> -->
+        <!-- <key>KEY_FILE</key><string>/path/to/voice-clone.key</string> -->
+    </dict>
+    <key>RunAtLoad</key><true/>
+    <key>KeepAlive</key><true/>
+    <key>StandardOutPath</key><string>/tmp/voice-clone.log</string>
+    <key>StandardErrorPath</key><string>/tmp/voice-clone.error.log</string>
+</dict>
+</plist>

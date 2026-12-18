@@ -1,0 +1,113 @@
+<!doctype html>
+<!--
+  Voice clone. Design: base-design (tokens.css, kit.css, kit.js copied in). See DESIGN.md.
+  1. Primary screen: Read. Type text, pick a voice, Play.
+  2. Primary action: Play, in the sticky bar above the tab bar. Download sits next to it.
+  3. Sheets: Delivery, Speed, Unlock, How the voice was made.
+  4. Empty states: no recordings (Add files / Record), no voice yet (Build), locked (Unlock). The stock voice works before any of it.
+  5. Numbers: seconds of clean speech; tap it for what was kept and cut.
+-->
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#f7f7f7" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#171717" media="(prefers-color-scheme: dark)">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="My voice">
+<meta name="format-detection" content="telephone=no">
+<title>My voice</title>
+<link rel="icon" href="/icon.svg">
+<link rel="manifest" href="/manifest.webmanifest">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@400;500;600;700&display=swap">
+<link rel="stylesheet" href="/tokens.css">
+<link rel="stylesheet" href="/kit.css">
+<link rel="stylesheet" href="/app.css">
+</head>
+<body>
+<div class="app">
+  <aside class="sidebar" aria-label="Main">
+    <div class="brand">My voice</div>
+    <button class="nav" data-tab="read"><svg data-i="play"></svg>Read</button>
+    <button class="nav" data-tab="voice"><svg data-i="wave"></svg>Voice</button>
+    <button class="nav" data-tab="recordings"><svg data-i="mic"></svg>Recordings</button>
+  </aside>
+
+  <main class="main">
+    <!-- READ -->
+    <section id="read" data-view hidden>
+      <header class="topbar"><h1>Read</h1><span id="engine" class="meta"></span></header>
+      <div class="col">
+        <button class="li notice" id="unlock" hidden><span class="ic"><svg data-i="lock"></svg></span><span class="grow"><b>Unlock your voice</b><small>Accept the model terms, then paste a token</small></span><svg class="chev" data-i="chevron-right"></svg></button>
+        <textarea id="text" class="input text" rows="7" aria-label="Text to read" placeholder="Type or paste anything">Hey, it's me. I'm trying out a copy of my own voice, made from my voice notes. On the 3rd of January I paid 249 kronor for a coffee subscription, which is a bit much. Anyway, let's see if this sounds like me, or like someone pretending to be me.</textarea>
+        <div class="seg" id="styles" role="radiogroup" aria-label="Voice"></div>
+        <div class="group">
+          <button class="li" data-knob="delivery"><span>Delivery</span><span class="v" id="v-delivery"></span><svg class="chev" data-i="chevron-right"></svg></button>
+          <button class="li" data-knob="speed"><span>Speed</span><span class="v" id="v-speed"></span><svg class="chev" data-i="chevron-right"></svg></button>
+        </div>
+        <div class="bottom-bar">
+          <p id="pstatus" class="status" aria-live="polite"></p>
+          <div class="row">
+            <button id="play" class="btn btn-primary btn-lg" disabled><svg data-i="play"></svg><span>Play</span></button>
+            <button id="dl" class="btn btn-secondary btn-lg btn-icon" aria-label="Download as WAV" disabled><svg data-i="download"></svg></button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- VOICE -->
+    <section id="voice" data-view hidden>
+      <header class="topbar"><h1>Voice</h1></header>
+      <div class="col">
+        <div id="voiceempty" class="empty" hidden>
+          <div class="tile"><svg data-i="wave"></svg></div>
+          <h2><span class="muted">No voice yet.</span> Add recordings, then build.</h2>
+        </div>
+        <div id="voicebody" hidden>
+          <button class="hero" id="hero" aria-label="How your voice was made"><div class="n num" id="nsec">0 s</div><div class="meta" id="nmeta"></div></button>
+          <div class="group-label">Samples of you</div>
+          <div class="group" id="refs"></div>
+        </div>
+        <div class="group" id="skiprow" hidden>
+          <label class="li"><span id="skiplabel"></span><input class="switch" type="checkbox" id="late" checked></label>
+        </div>
+        <div id="buildbox" class="buildbox" hidden><pre id="log"></pre></div>
+        <div class="actions">
+          <button id="build" class="btn btn-primary btn-lg">Build my voice</button>
+          <a id="zip" class="btn btn-secondary btn-lg" href="/api/clone.zip" hidden><svg data-i="download"></svg>Download voice</a>
+        </div>
+      </div>
+    </section>
+
+    <!-- RECORDINGS -->
+    <section id="recordings" data-view hidden>
+      <header class="topbar"><h1>Recordings</h1><span id="nrec" class="meta num"></span></header>
+      <div class="col">
+        <div class="actions">
+          <label class="btn btn-secondary"><input id="files" type="file" accept="audio/*,video/*,.m4a,.mp3,.wav,.webm,.ogg,.caf" multiple hidden><svg data-i="plus"></svg>Add files</label>
+          <button id="rec" class="btn btn-secondary"><svg data-i="mic"></svg><span>Record</span></button>
+          <button id="inbox" class="btn btn-secondary" hidden></button>
+        </div>
+        <div id="recempty" class="empty" hidden>
+          <div class="tile"><svg data-i="mic"></svg></div>
+          <h2><span class="muted">No recordings yet.</span> Add voice notes or record yourself.</h2>
+          <p>A few minutes in a quiet room works best.</p>
+        </div>
+        <div class="group" id="reclist"></div>
+        <button class="btn btn-ghost" id="more" hidden></button>
+      </div>
+    </section>
+  </main>
+
+  <nav class="tabbar" aria-label="Main">
+    <button class="tab" data-tab="read"><svg data-i="play"></svg>Read</button>
+    <button class="tab" data-tab="voice"><svg data-i="wave"></svg>Voice</button>
+    <button class="tab" data-tab="recordings"><svg data-i="mic"></svg>Recordings</button>
+  </nav>
+</div>
+<script type="module" src="/app.js"></script>
+</body>
+</html>

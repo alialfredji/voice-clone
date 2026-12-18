@@ -1,0 +1,12 @@
+# Python 3.10+. Also needs ffmpeg on PATH (brew install ffmpeg / apt install ffmpeg).
+torch
+torchaudio
+numpy
+pocket-tts[audio]
+openai-whisper
+speechbrain
+noisereduce
+fastapi
+uvicorn
+python-multipart
+tokenizers<1

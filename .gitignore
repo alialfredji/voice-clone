@@ -1,0 +1,6 @@
+__pycache__/
+*.pyc
+.venv/
+data/
+*.key
+web/before-after.m4a
